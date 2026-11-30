@@ -1,6 +1,6 @@
 # Équipe
 
-Complétez une ligne par membre. Le login GitHub doit être celui qui apparaît dans l'historique des commits.
+Membres de l'équipe gestion-notes, Bachelor 3 IABD, KEYCE 2026-2027.
 
 | Nom et prénom | Login GitHub | Spécialité | Rôle principal dans le projet |
 |---|---|---|---|
