@@ -1,0 +1,22 @@
+#!/bin/sh
+# Refuse un message de commit qui ne suit pas Conventional Commits.
+# Activation : git config core.hooksPath .githooks
+
+premiere_ligne=$(head -n 1 "$1")
+
+# Messages générés par Git : fusion, annulation, fixup et squash
+case "$premiere_ligne" in
+  "Merge "* | "Revert "* | "fixup! "* | "squash! "*) exit 0 ;;
+esac
+
+format='^(feat|fix|docs|style|refactor|test|chore|ci|build|perf|revert)(\([a-zA-Z0-9_./-]+\))?!?: .+'
+
+if printf '%s\n' "$premiere_ligne" | grep -Eq "$format"; then
+  exit 0
+fi
+
+echo "Commit refusé : le message ne suit pas Conventional Commits." >&2
+echo "  Reçu    : $premiere_ligne" >&2
+echo "  Attendu : type(portée): description, par exemple feat(notes): moyenne pondérée" >&2
+echo "  Types   : feat, fix, docs, style, refactor, test, chore, ci, build, perf, revert" >&2
+exit 1
