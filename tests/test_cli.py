@@ -17,3 +17,12 @@ def test_admis_ou_ajourne_en_fin_de_ligne(tmp_path, capsys):
     lignes = capsys.readouterr().out.splitlines()
     assert lignes[0].endswith("Admis")
     assert lignes[1].endswith("Ajourné")
+
+
+def test_statistiques_apres_le_classement(tmp_path, capsys):
+    fichier = tmp_path / "notes.csv"
+    fichier.write_text("Abena;12;14\nDaouda;8;9\n", encoding="utf-8")
+    main([str(fichier)])
+    sortie = capsys.readouterr().out
+    assert "Moyenne de la promotion : 10.75" in sortie
+    assert "Taux de réussite        : 50.0 %" in sortie
