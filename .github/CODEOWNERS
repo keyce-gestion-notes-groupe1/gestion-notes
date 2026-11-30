@@ -1,0 +1,24 @@
+# Relecteurs par défaut
+*                               @CalixtaND @alyzee-chan
+
+# Code et tests : toute l'équipe
+/gestion_notes/                 @CalixtaND @alyzee-chan @CodeBertrand @Luc2005344 @Helena14-K @Cedvianney
+/tests/                         @CalixtaND @alyzee-chan @CodeBertrand @Luc2005344 @Helena14-K @Cedvianney
+
+# Organisation du dépôt
+/.github/                       @CalixtaND
+/CONTRIBUTING.md                @CalixtaND
+/EQUIPE.md                      @alyzee-chan
+
+# Hooks partagés
+/.githooks/                     @CodeBertrand
+/.gitattributes                 @CodeBertrand
+
+# Workflows
+/.github/workflows/ci.yml       @Luc2005344
+/.github/workflows/release.yml  @Helena14-K
+/.github/workflows/pages.yml    @Helena14-K
+
+# Site
+/site/                          @Helena14-K
+/outils/construire_site.py      @Helena14-K
