@@ -79,3 +79,7 @@ Chaque pull request vers develop ou main lance le workflow .github/workflows/ci.
 - commits : vérification que chaque message de commit suit Conventional Commits
 
 Ces deux checks sont obligatoires : une PR ne peut pas être fusionnée tant qu'ils ne sont pas verts.
+
+## Secrets et fichiers .env
+
+Ne jamais committer de secret. Le hook pre-commit refuse les fichiers .env et .env.* ; seul .env.example est autorisé : il liste les variables attendues, avec des valeurs factices.
