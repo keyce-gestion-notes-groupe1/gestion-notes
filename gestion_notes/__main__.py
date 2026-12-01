@@ -13,6 +13,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="gestion_notes", description="Classement d'une promotion")
     parser.add_argument("fichier", help="fichier CSV de notes (nom;note1;note2;...)")
     parser.add_argument("--export", metavar="FICHIER", help="exporter le classement en CSV")
+    parser.add_argument("--tri", choices=["nom", "moyenne"], default="moyenne",
+                        help="ordre d'affichage : par nom ou par moyenne (par défaut)")
     args = parser.parse_args(argv)
 
     etudiants = lire_csv(args.fichier)
@@ -21,6 +23,8 @@ def main(argv=None):
         del etudiants[nom]
 
     lignes = classer(etudiants)
+    if args.tri == "nom":
+        lignes = sorted(lignes, key=lambda ligne: ligne[1])
     for rang, nom, moy in lignes:
         statut = "Admis" if admis(moy) else "Ajourné"
         print(f"{rang:>3}  {nom:<12} {moy:6.2f}  {mention(moy):<10}  {statut}")
