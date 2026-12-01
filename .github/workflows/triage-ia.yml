@@ -1,0 +1,38 @@
+name: Triage IA des issues
+
+on:
+  issues:
+    types: [opened]
+
+# Lire le code, commenter les issues, appeler GitHub Models
+permissions:
+  contents: read
+  issues: write
+  models: read
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Suggestion de label par GitHub Models
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TITRE: ${{ github.event.issue.title }}
+          CORPS: ${{ github.event.issue.body }}
+          NUMERO: ${{ github.event.issue.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          requete=$(jq -n --arg titre "$TITRE" --arg corps "$CORPS" '{
+            model: "openai/gpt-4o-mini",
+            messages: [
+              {role: "system", content: "Tu tries les issues d un projet Python de gestion de notes. Réponds en français, en 3 lignes maximum : un label parmi bug, enhancement, documentation, ci, question, puis une phrase de justification."},
+              {role: "user", content: ("Titre : " + $titre + "\n\n" + $corps)}
+            ]
+          }')
+          reponse=$(curl -sS https://models.github.ai/inference/chat/completions \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d "$requete" | jq -r '.choices[0].message.content // "Pas de réponse du modèle."')
+          gh issue comment "$NUMERO" --repo "$REPO" --body "🤖 Suggestion automatique (GitHub Models), à valider par un humain :
+
+          $reponse"

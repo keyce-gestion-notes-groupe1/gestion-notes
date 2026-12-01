@@ -35,3 +35,9 @@ def test_moyenne_ponderee_coefficients_incorrects():
         moyenne([10, 16], coefficients=[1])
     with pytest.raises(ValueError, match="positive"):
         moyenne([10, 16], coefficients=[0, 0])
+
+
+def test_mention_excellent():
+    assert mention(18) == "Excellent"
+    assert mention(19.5) == "Excellent"
+    assert mention(17.99) == "Très bien"

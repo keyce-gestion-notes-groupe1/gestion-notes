@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+
+# Permissions minimales : lire le code, rien d'autre
+permissions:
+  contents: read
+
+jobs:
+  tests-python:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Installer le projet
+        run: pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check .
+      - name: Tests
+        run: pytest
+
+  # Check unique « tests », exigé par le ruleset : il réussit seulement
+  # si les tests ont réussi sur toutes les versions de Python.
+  tests:
+    needs: tests-python
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Résultat de la matrice
+        run: test "${{ needs.tests-python.result }}" = "success"
+
+  commits:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          fetch-depth: 0
+      - name: Vérifier les messages de commit de la PR
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          erreur=0
+          for sha in $(git rev-list --no-merges "$BASE..$HEAD"); do
+            git log -1 --format=%B "$sha" > /tmp/message
+            if ! sh .githooks/commit-msg /tmp/message; then
+              echo "  -> commit $sha"
+              erreur=1
+            fi
+          done
+          exit $erreur
