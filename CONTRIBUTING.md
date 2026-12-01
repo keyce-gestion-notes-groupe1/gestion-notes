@@ -72,3 +72,10 @@ Chaque membre commite avec son propre compte GitHub (git config user.email).
 
 À deux sur une machine : ajouter "Co-authored-by: Nom <email>" à la fin du message.
 
+## Intégration continue
+
+Chaque pull request vers develop ou main lance le workflow .github/workflows/ci.yml :
+- tests : ruff check . et pytest
+- commits : vérification que chaque message de commit suit Conventional Commits
+
+Ces deux checks sont obligatoires : une PR ne peut pas être fusionnée tant qu'ils ne sont pas verts.
