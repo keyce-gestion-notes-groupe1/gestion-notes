@@ -23,3 +23,15 @@ def test_admis():
 def test_moyenne_liste_vide():
     with pytest.raises(ValueError, match="aucune note"):
         moyenne([])
+
+
+def test_moyenne_ponderee():
+    assert moyenne([10, 16], coefficients=[1, 2]) == 14
+    assert moyenne([12, 15], coefficients=[1, 1]) == moyenne([12, 15])
+
+
+def test_moyenne_ponderee_coefficients_incorrects():
+    with pytest.raises(ValueError, match="autant de coefficients"):
+        moyenne([10, 16], coefficients=[1])
+    with pytest.raises(ValueError, match="positive"):
+        moyenne([10, 16], coefficients=[0, 0])
