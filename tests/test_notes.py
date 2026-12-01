@@ -23,3 +23,9 @@ def test_admis():
 def test_moyenne_liste_vide():
     with pytest.raises(ValueError, match="aucune note"):
         moyenne([])
+
+
+def test_mention_excellent():
+    assert mention(18) == "Excellent"
+    assert mention(19.5) == "Excellent"
+    assert mention(17.99) == "Très bien"
