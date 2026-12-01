@@ -1,0 +1,36 @@
+#!/bin/sh
+# Refuse un fichier .env, une clé privée et tout fichier de plus de 5 Mo.
+# Activation : git config core.hooksPath .githooks
+
+limite=$((5 * 1024 * 1024))
+erreur=0
+
+fichiers=$(git diff --cached --name-only --diff-filter=ACM)
+[ -z "$fichiers" ] && exit 0
+
+# Un nom de fichier par ligne, même s'il contient des espaces
+IFS='
+'
+for f in $fichiers; do
+  case "$(basename "$f")" in
+    .env.example) ;;
+    .env | .env.*)
+      echo "Commit refusé : $f est un fichier .env (secrets)." >&2
+      erreur=1
+      continue
+      ;;
+  esac
+
+  taille=$(git cat-file -s ":$f")
+  if [ "$taille" -gt "$limite" ]; then
+    echo "Commit refusé : $f fait plus de 5 Mo ($taille octets)." >&2
+    erreur=1
+  fi
+
+  if git show ":$f" | grep -q -- "-----BEGIN [A-Z ]*PRIVATE KEY-----"; then
+    echo "Commit refusé : $f contient une clé privée." >&2
+    erreur=1
+  fi
+done
+
+exit $erreur
