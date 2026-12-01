@@ -17,7 +17,10 @@ def main(argv=None):
                         help="ordre d'affichage : par nom ou par moyenne (par défaut)")
     args = parser.parse_args(argv)
 
-    etudiants = lire_csv(args.fichier)
+    try:
+        etudiants = lire_csv(args.fichier)
+    except ValueError as erreur:
+        parser.error(str(erreur))
     for nom in [nom for nom, notes in etudiants.items() if not notes]:
         print(f"Avertissement : {nom} n'a aucune note, ignoré du classement.", file=sys.stderr)
         del etudiants[nom]
