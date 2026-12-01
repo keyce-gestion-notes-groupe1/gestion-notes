@@ -8,3 +8,38 @@ def test_etudiant_sans_note_ignore(tmp_path, capsys):
     sortie = capsys.readouterr()
     assert "Avertissement : Gaston" in sortie.err
     assert "Abena" in sortie.out
+
+
+def test_admis_ou_ajourne_en_fin_de_ligne(tmp_path, capsys):
+    fichier = tmp_path / "notes.csv"
+    fichier.write_text("Abena;12;14\nDaouda;8;9\n", encoding="utf-8")
+    main([str(fichier)])
+    lignes = capsys.readouterr().out.splitlines()
+    assert lignes[0].endswith("Admis")
+    assert lignes[1].endswith("Ajourné")
+
+
+def test_statistiques_apres_le_classement(tmp_path, capsys):
+    fichier = tmp_path / "notes.csv"
+    fichier.write_text("Abena;12;14\nDaouda;8;9\n", encoding="utf-8")
+    main([str(fichier)])
+    sortie = capsys.readouterr().out
+    assert "Moyenne de la promotion : 10.75" in sortie
+    assert "Taux de réussite        : 50.0 %" in sortie
+
+
+def test_tri_par_nom(tmp_path, capsys):
+    fichier = tmp_path / "notes.csv"
+    fichier.write_text("Carine;16\nAbena;12\n", encoding="utf-8")
+    main([str(fichier), "--tri", "nom"])
+    lignes = capsys.readouterr().out.splitlines()
+    assert lignes[0].split()[:2] == ["2", "Abena"]
+    assert lignes[1].split()[:2] == ["1", "Carine"]
+
+
+def test_tri_par_moyenne_par_defaut(tmp_path, capsys):
+    fichier = tmp_path / "notes.csv"
+    fichier.write_text("Abena;12\nCarine;16\n", encoding="utf-8")
+    main([str(fichier)])
+    lignes = capsys.readouterr().out.splitlines()
+    assert lignes[0].split()[:2] == ["1", "Carine"]
