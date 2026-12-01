@@ -8,3 +8,12 @@ def test_etudiant_sans_note_ignore(tmp_path, capsys):
     sortie = capsys.readouterr()
     assert "Avertissement : Gaston" in sortie.err
     assert "Abena" in sortie.out
+
+
+def test_admis_ou_ajourne_en_fin_de_ligne(tmp_path, capsys):
+    fichier = tmp_path / "notes.csv"
+    fichier.write_text("Abena;12;14\nDaouda;8;9\n", encoding="utf-8")
+    main([str(fichier)])
+    lignes = capsys.readouterr().out.splitlines()
+    assert lignes[0].endswith("Admis")
+    assert lignes[1].endswith("Ajourné")
