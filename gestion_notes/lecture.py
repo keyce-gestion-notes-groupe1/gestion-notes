@@ -14,5 +14,11 @@ def lire_csv(chemin):
             if not ligne or ligne[0].startswith("#"):
                 continue
             nom, *notes = ligne
-            etudiants[nom.strip()] = [float(n.replace(",", ".")) for n in notes if n.strip()]
+            valeurs = [float(n.replace(",", ".")) for n in notes if n.strip()]
+            for note in valeurs:
+                if not 0 <= note <= 20:
+                    raise ValueError(
+                        f"Note invalide pour {nom.strip()} : {note:g} (doit être entre 0 et 20)"
+                    )
+            etudiants[nom.strip()] = valeurs
     return etudiants
