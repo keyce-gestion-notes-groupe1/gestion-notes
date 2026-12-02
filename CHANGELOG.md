@@ -2,6 +2,15 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVer](https://semver.org/lang/fr/).
 
+## [1.1.0] - 2026-12-03
+
+### Ajouté
+- Export du classement en JSON avec --export fichier.json (#7)
+- Triage des issues par un modèle d'IA (Gemini), clé stockée dans les Secrets du dépôt (#16)
+
+### Modifié
+- Dependabot ouvre désormais ses mises à jour vers develop (GitFlow) (#50)
+
 ## [1.0.1] - 2026-12-01
 
 ### Corrigé

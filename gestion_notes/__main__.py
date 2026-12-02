@@ -3,7 +3,7 @@ import argparse
 import sys
 
 from .classement import classer
-from .export import exporter_csv
+from .export import exporter_csv, exporter_json
 from .lecture import lire_csv
 from .notes import admis, mention, moyenne
 from .stats import ecart, mediane, taux_reussite
@@ -12,7 +12,8 @@ from .stats import ecart, mediane, taux_reussite
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="gestion_notes", description="Classement d'une promotion")
     parser.add_argument("fichier", help="fichier CSV de notes (nom;note1;note2;...)")
-    parser.add_argument("--export", metavar="FICHIER", help="exporter le classement en CSV")
+    parser.add_argument("--export", metavar="FICHIER",
+                        help="exporter le classement (JSON si FICHIER finit par .json, sinon CSV)")
     parser.add_argument("--tri", choices=["nom", "moyenne"], default="moyenne",
                         help="ordre d'affichage : par nom ou par moyenne (par défaut)")
     args = parser.parse_args(argv)
@@ -41,7 +42,10 @@ def main(argv=None):
         print(f"Taux de réussite        : {taux_reussite(moyennes):.1f} %")
 
     if args.export:
-        exporter_csv(lignes, args.export)
+        if args.export.lower().endswith(".json"):
+            exporter_json(lignes, args.export)
+        else:
+            exporter_csv(lignes, args.export)
         print(f"Classement exporté dans {args.export}")
 
 

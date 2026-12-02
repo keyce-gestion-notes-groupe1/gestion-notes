@@ -1,3 +1,5 @@
+import json
+
 from gestion_notes.__main__ import main
 
 
@@ -43,3 +45,13 @@ def test_tri_par_moyenne_par_defaut(tmp_path, capsys):
     main([str(fichier)])
     lignes = capsys.readouterr().out.splitlines()
     assert lignes[0].split()[:2] == ["1", "Carine"]
+
+
+def test_export_json_selon_extension(tmp_path):
+    entree = tmp_path / "notes.csv"
+    entree.write_text("Abena;12;14\nDaouda;8;9\n", encoding="utf-8")
+    sortie = tmp_path / "classement.json"
+    main([str(entree), "--export", str(sortie)])
+    donnees = json.loads(sortie.read_text(encoding="utf-8"))
+    assert [d["nom"] for d in donnees] == ["Abena", "Daouda"]
+    assert donnees[0]["mention"] == "Assez bien"
