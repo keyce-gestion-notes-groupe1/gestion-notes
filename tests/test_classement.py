@@ -16,5 +16,20 @@ def test_ex_aequo_ordre_alphabetique():
     assert classer(etudiants) == [
         (1, "Carine", 17.0),
         (2, "Abena", 14.0),
-        (3, "Zoe", 14.0),
+        (2, "Zoe", 14.0),
+    ]
+
+
+def test_rang_partage_ex_aequo():
+    etudiants = {
+        "Abena": [13, 13],
+        "Bella": [12, 14],
+        "Carine": [16, 18],
+        "Fanta": [11, 11],
+    }
+    assert classer(etudiants) == [
+        (1, "Carine", 17.0),
+        (2, "Abena", 13.0),
+        (2, "Bella", 13.0),
+        (4, "Fanta", 11.0),
     ]
