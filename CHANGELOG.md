@@ -2,6 +2,18 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVer](https://semver.org/lang/fr/).
 
+## [1.2.0] - 2026-12-03
+
+### Ajouté
+- Option --coefficients pour classer avec la moyenne pondérée (#58)
+- Rang partagé pour les ex aequo : 1, 2, 2, 4 (#57)
+- Mini-jeu Git Escape sur le site pour réviser les commandes Git (#59)
+- Site du projet adapté aux téléphones (#67)
+
+### Corrigé
+- Un coefficient négatif est refusé avec un message clair (#58)
+- Les accents des messages de commit restent corrects quand le site est construit sous Windows (#67)
+
 ## [1.1.0] - 2026-12-03
 
 ### Ajouté
