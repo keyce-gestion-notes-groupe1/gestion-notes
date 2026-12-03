@@ -19,7 +19,8 @@ TYPES = {"feat": "Nouveautés", "fix": "Corrections", "docs": "Documentation"}
 
 
 def git(*args):
-    r = subprocess.run(["git", *args], cwd=RACINE, capture_output=True, text=True, check=False)
+    r = subprocess.run(["git", *args], cwd=RACINE, capture_output=True, text=True,
+                       encoding="utf-8", check=False)
     return r.stdout.strip() if r.returncode == 0 else ""
 
 
@@ -59,7 +60,7 @@ def equipe():
     entete, donnees = cellules[0], [c for c in cellules[2:] if any(c)]
     th = "".join(f"<th>{c}</th>" for c in entete)
     trs = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in ligne) + "</tr>" for ligne in donnees)
-    return f"<table><tr>{th}</tr>{trs}</table>"
+    return f'<div class="tableau"><table><tr>{th}</tr>{trs}</table></div>'
 
 
 def main():
@@ -80,6 +81,10 @@ def main():
     SORTIE.mkdir()
     (SORTIE / "index.html").write_text(page, encoding="utf-8")
     shutil.copy(RACINE / "site" / "style.css", SORTIE / "style.css")
+    jeu = RACINE / "jeu" / "index.html"
+    if jeu.exists():
+        (SORTIE / "jeu").mkdir()
+        shutil.copy(jeu, SORTIE / "jeu" / "index.html")
     print(f"Site généré dans {SORTIE} (version {version})")
 
 
