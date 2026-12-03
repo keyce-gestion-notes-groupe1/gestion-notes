@@ -80,6 +80,10 @@ def main():
     SORTIE.mkdir()
     (SORTIE / "index.html").write_text(page, encoding="utf-8")
     shutil.copy(RACINE / "site" / "style.css", SORTIE / "style.css")
+    jeu = RACINE / "jeu" / "index.html"
+    if jeu.exists():
+        (SORTIE / "jeu").mkdir()
+        shutil.copy(jeu, SORTIE / "jeu" / "index.html")
     print(f"Site généré dans {SORTIE} (version {version})")
 
 
