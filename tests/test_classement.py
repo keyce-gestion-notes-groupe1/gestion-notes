@@ -16,7 +16,7 @@ def test_ex_aequo_ordre_alphabetique():
     assert classer(etudiants) == [
         (1, "Carine", 17.0),
         (2, "Abena", 14.0),
-        (3, "Zoe", 14.0),
+        (2, "Zoe", 14.0),
     ]
 
 
