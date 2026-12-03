@@ -25,5 +25,11 @@ def lire_csv(chemin):
             nom = nom.strip()
             if nom in etudiants:
                 raise DoublonError(f"Étudiant présent deux fois dans le fichier : {nom}")
-            etudiants[nom] = [float(n.replace(",", ".")) for n in notes if n.strip()]
+            valeurs = [float(n.replace(",", ".")) for n in notes if n.strip()]
+            for note in valeurs:
+                if not 0 <= note <= 20:
+                    raise ValueError(
+                        f"Note invalide pour {nom} : {note} (doit être entre 0 et 20)"
+                    )
+            etudiants[nom] = valeurs
     return etudiants
