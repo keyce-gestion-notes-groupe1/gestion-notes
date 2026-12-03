@@ -59,7 +59,7 @@ def equipe():
     entete, donnees = cellules[0], [c for c in cellules[2:] if any(c)]
     th = "".join(f"<th>{c}</th>" for c in entete)
     trs = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in ligne) + "</tr>" for ligne in donnees)
-    return f"<table><tr>{th}</tr>{trs}</table>"
+    return f'<div class="tableau"><table><tr>{th}</tr>{trs}</table></div>'
 
 
 def main():
