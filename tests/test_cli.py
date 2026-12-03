@@ -55,3 +55,12 @@ def test_export_json_selon_extension(tmp_path):
     donnees = json.loads(sortie.read_text(encoding="utf-8"))
     assert [d["nom"] for d in donnees] == ["Abena", "Daouda"]
     assert donnees[0]["mention"] == "Assez bien"
+
+
+def test_option_coefficients(tmp_path, capsys):
+    fichier = tmp_path / "notes.csv"
+    fichier.write_text("Abena;16;10\nBella;10;16\n", encoding="utf-8")
+    main([str(fichier), "--coefficients", "1,3"])
+    lignes = capsys.readouterr().out.splitlines()
+    assert "Bella" in lignes[0] and "14.50" in lignes[0]
+    assert "Abena" in lignes[1] and "11.50" in lignes[1]
