@@ -30,8 +30,14 @@ def main(argv=None):
 
     coefficients = None
     if args.coefficients:
-        coefficients = [float(c) for c in args.coefficients.split(",")]
-    lignes = classer(etudiants, coefficients)
+        try:
+            coefficients = [float(c) for c in args.coefficients.split(",")]
+        except ValueError:
+            parser.error(f"Coefficients invalides : {args.coefficients} (exemple : 1,2,1)")
+    try:
+        lignes = classer(etudiants, coefficients)
+    except ValueError as erreur:
+        parser.error(str(erreur))
     if args.tri == "nom":
         lignes = sorted(lignes, key=lambda ligne: ligne[1])
     for rang, nom, moy in lignes:
