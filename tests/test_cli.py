@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from gestion_notes.__main__ import main
 
 
@@ -64,3 +66,19 @@ def test_option_coefficients(tmp_path, capsys):
     lignes = capsys.readouterr().out.splitlines()
     assert "Bella" in lignes[0] and "14.50" in lignes[0]
     assert "Abena" in lignes[1] and "11.50" in lignes[1]
+
+
+@pytest.mark.parametrize(
+    ("coefficients", "message"),
+    [
+        ("1,abc", "coefficients invalides"),
+        ("1,2,3", "autant de coefficients"),
+        ("1,-1", "coefficient"),
+    ],
+)
+def test_option_coefficients_invalides(tmp_path, capsys, coefficients, message):
+    fichier = tmp_path / "notes.csv"
+    fichier.write_text("Abena;16;10\nBella;10;16\n", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        main([str(fichier), "--coefficients", coefficients])
+    assert message in capsys.readouterr().err.lower()
