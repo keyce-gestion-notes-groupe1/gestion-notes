@@ -15,3 +15,17 @@ th { background: var(--bleu); color: #fff; text-align: left; }
 th, td { border: 1px solid #D5DAE3; padding: .4rem .6rem; }
 tr:nth-child(even) td { background: var(--fond); }
 footer { max-width: 52rem; margin: 2rem auto; padding: 0 1.5rem; color: var(--gris); font-size: .9rem; }
+
+/* Petits écrans (téléphones) */
+.tableau { overflow-x: auto; }
+code { overflow-wrap: anywhere; }
+
+@media (max-width: 600px) {
+  header { padding: 2rem 1rem 1.5rem; }
+  h1 { font-size: 1.9rem; }
+  .accroche { font-size: 1rem; }
+  main { padding: 1rem; }
+  footer { padding: 0 1rem; }
+  table { font-size: .9rem; }
+  th, td { padding: .3rem .4rem; }
+}

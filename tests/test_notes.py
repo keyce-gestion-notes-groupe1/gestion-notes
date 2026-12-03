@@ -41,3 +41,8 @@ def test_mention_excellent():
     assert mention(18) == "Excellent"
     assert mention(19.5) == "Excellent"
     assert mention(17.99) == "Très bien"
+
+
+def test_moyenne_ponderee_coefficient_negatif():
+    with pytest.raises(ValueError, match="positifs"):
+        moyenne([10, 20], coefficients=[2, -1])

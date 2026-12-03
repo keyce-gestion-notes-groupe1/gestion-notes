@@ -13,6 +13,8 @@ def moyenne(notes, coefficients=None):
         return round(sum(notes) / len(notes), 2)
     if len(coefficients) != len(notes):
         raise ValueError("Il faut autant de coefficients que de notes")
+    if any(c < 0 for c in coefficients):
+        raise ValueError("Les coefficients doivent être positifs")
     if sum(coefficients) <= 0:
         raise ValueError("La somme des coefficients doit être positive")
     total = sum(note * coef for note, coef in zip(notes, coefficients, strict=True))

@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Git Escape — fuis le bug !</title>
+<style>
+:root{--bg:#0b1020;--panel:#141b33;--bord:#26305a;--txt:#e8eef4;--doux:#9aa6c4;--vert:#3fb950;--bleu:#58a6ff;--rouge:#f85149;--jaune:#e3b341;--violet:#a371f7;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+.ic{width:1.15em;height:1.15em;vertical-align:-.2em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#app{display:grid;grid-template-rows:auto 1fr auto;height:100%;height:100dvh;max-width:980px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;gap:8px;font-family:var(--mono);font-size:14px}
+.logo{font-weight:800;letter-spacing:.5px;display:flex;align-items:center;gap:6px}.logo b{color:var(--vert)}.logo .ic{color:var(--rouge)}
+#hud{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+#hud .val{display:inline-flex;align-items:center;gap:4px}#hud b{color:var(--jaune)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid currentColor}
+.badge .ic{fill:currentColor;width:.8em;height:.8em}
+.mini{display:inline-flex;align-items:center;justify-content:center;background:transparent;border:1px solid var(--bord);color:var(--txt);border-radius:9px;padding:6px 9px;font-size:15px;cursor:pointer}
+#scene{position:relative;min-height:170px;margin:0 10px}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:14px}
+#panel{margin:8px 10px 12px;padding:12px 14px 14px;background:linear-gradient(180deg,#18213f,#121834);border:1px solid var(--bord);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#probleme{font-size:17px;min-height:46px;line-height:1.35;font-weight:600}
+#timer{height:7px;background:#232b4d;border-radius:4px;margin:8px 0 10px;overflow:hidden}
+#bar{height:100%;width:0;background:linear-gradient(90deg,var(--rouge),var(--jaune),var(--vert));border-radius:4px}
+.saisie{display:flex;gap:8px}
+#cmd{flex:1;min-width:0;font:16px var(--mono);padding:12px;border-radius:10px;border:2px solid var(--bord);background:#0a0f1f;color:var(--txt)}
+#cmd:focus{outline:none;border-color:var(--vert);box-shadow:0 0 0 3px rgba(63,185,80,.2)}
+button{display:inline-flex;align-items:center;justify-content:center;gap:.45em;font:700 16px system-ui,sans-serif;padding:12px 16px;border:0;border-radius:10px;background:var(--vert);color:#04210c;cursor:pointer}
+button:active{transform:scale(.97)}
+#choix{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#choix button{justify-content:flex-start;font:600 14px var(--mono);background:#0a0f1f;color:var(--txt);border:2px solid var(--bord);text-align:left;padding:12px;word-break:break-word}
+#choix button:hover{border-color:var(--bleu)}
+#feedback{min-height:22px;margin-top:10px;font-size:14px;line-height:1.5}
+#feedback code{font-family:var(--mono);background:#0a0f1f;padding:1px 6px;border-radius:5px}
+.ok{color:var(--vert)}.ko{color:#ff8a80}.doux{color:var(--doux)}
+#overlay{position:fixed;inset:0;z-index:5;overflow:auto;background:radial-gradient(circle at 50% 0%,#24195a 0%,#0b1020 60%);padding:22px 16px 30px}
+#overlay.voile{background:rgba(7,11,26,.82);backdrop-filter:blur(4px)}
+#ecran{max-width:620px;margin:0 auto;text-align:center}
+#ecran h1{font-family:var(--mono);font-size:30px;margin:6px 0 4px;display:flex;align-items:center;justify-content:center;gap:10px}
+.titre-jeu{font-size:clamp(34px,8vw,46px)!important;background:linear-gradient(90deg,var(--vert),var(--bleu),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.grosse-ic{width:64px;height:64px;color:var(--rouge);margin-top:6px}
+.sous{color:var(--doux);margin:6px 0 14px}
+.petit{color:var(--doux);font-size:13px}
+.carte{background:rgba(20,27,51,.85);border:1px solid var(--bord);border-radius:16px;padding:14px;margin:12px 0;text-align:left}
+.carte label,.carte>b{font-weight:700;display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.ligne{display:flex;gap:8px;flex-wrap:wrap}
+.ligne input{flex:1;min-width:0;font:16px system-ui;padding:12px;border-radius:10px;border:2px solid var(--bord);background:#0a0f1f;color:var(--txt)}
+.ligne>button{flex:1}
+.sec{background:#1d2650;color:var(--txt);border:1px solid var(--bord)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:#1d2650;color:var(--txt);border:1px solid var(--bord);padding:8px 12px;font-size:14px;border-radius:999px}
+.niveaux{display:grid;gap:10px}
+.niv{flex-direction:column;align-items:flex-start;gap:4px;background:rgba(20,27,51,.9);color:var(--txt);border:2px solid var(--c);text-align:left;padding:14px;border-radius:14px;box-shadow:0 0 18px -8px var(--c)}
+.niv b{display:flex;align-items:center;gap:6px}.niv b .ic{color:var(--c);fill:var(--c)}
+.niv span{font-weight:400;font-size:14px;color:var(--doux)}
+.grand{width:100%;flex-direction:column;background:linear-gradient(90deg,var(--vert),#2ea043);margin-bottom:6px;font-size:18px}
+.grand small{font-weight:500;font-size:13px;opacity:.8}
+.pile{display:grid;gap:10px;max-width:360px;margin:16px auto 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 4px;border-bottom:1px solid var(--bord);text-align:left}
+th{color:var(--doux);font-weight:600}
+td .ic{fill:var(--c);color:var(--c);width:.8em}
+.rang{display:inline-flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:#2b3566;margin-right:6px}
+.r1{background:#e3b341;color:#3a2a00}.r2{background:#c0c8d8;color:#20283a}.r3{background:#cd7f32;color:#2a1400}
+.revoir{text-align:left;padding-left:0;list-style:none;margin:0}
+.revoir li{padding:9px 0;border-bottom:1px solid var(--bord);font-size:14px;line-height:1.45}
+.revoir code{font-family:var(--mono);color:var(--jaune);font-size:14px}
+.hidden{display:none!important}
+@media (min-width:760px){.niveaux{grid-template-columns:repeat(3,1fr)}#probleme{font-size:19px}}
+@media (max-width:440px){.logo span{display:none}}
+@media (max-width:360px){#choix{grid-template-columns:1fr}#hud{gap:6px}}
+@media (orientation:landscape) and (max-height:600px){
+  #app{grid-template-columns:1fr minmax(260px,42%);grid-template-rows:auto 1fr;grid-template-areas:"h h" "s p";max-width:none}
+  header{grid-area:h;padding:6px 12px}
+  #scene{grid-area:s;margin:0 0 10px 10px;min-height:0}
+  #panel{grid-area:p;margin:0 10px 10px;overflow:auto;padding:10px 12px}
+  #probleme{font-size:15px;min-height:0}
+  #choix{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo"><i data-ic="bug"></i><span>git <b>escape</b></span></div>
+    <div id="hud">
+      <span id="badge" class="badge hidden"></span>
+      <span class="val" title="Distance"><i data-ic="drapeau"></i><b id="dist">0</b> m</span>
+      <span class="val" title="Série"><i data-ic="flamme"></i><b id="serie">0</b></span>
+      <button class="mini" id="son" title="Son" aria-label="Couper ou remettre le son"></button>
+      <button class="mini hidden" id="pause" title="Pause (touche Échap)" aria-label="Pause"></button>
+    </div>
+  </header>
+  <div id="scene"><canvas id="c"></canvas></div>
+  <div id="panel">
+    <div id="probleme">Prêt à fuir ?</div>
+    <div id="timer"><div id="bar"></div></div>
+    <div id="f" class="saisie"><input id="cmd" type="text" enterkeyhint="send" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="git ..."><button type="button" id="valider">Entrée</button></div>
+    <div id="choix" class="hidden"></div>
+    <div id="feedback"></div>
+  </div>
+</div>
+<div id="overlay"><div id="ecran"></div></div>
+
+<script>
+// =====================================================================
+// 1. LES QUESTIONS (tirées du TP Gestion-notes et du cours)
+//    q = le problème, r = les réponses acceptées, sol = la solution,
+//    why = l'explication simple, affichée quand on se trompe
+// =====================================================================
+// DATA-START
+const NORMAL = [
+  {q:"Tu es perdu Affiche l'état de tes fichiers.", r:[/^git status( -s| --short| -sb)?$/], sol:"git status", why:"status montre ce qui est modifié, ajouté ou pas encore suivi. C'est LA commande à taper quand on ne sait plus où on en est."},
+  {q:"Ajoute tous tes fichiers modifiés au prochain commit.", r:[/^git add (\.|-A|--all)$/], sol:"git add .", why:"add met les fichiers dans « l'index » : la liste de ce qui partira dans le prochain commit. Le point veut dire « tout le dossier »."},
+  {q:"Ajoute SEULEMENT notes.py au prochain commit.", r:[/^git add (gestion_notes\/)?notes\.py$/], sol:"git add notes.py", why:"On peut choisir fichier par fichier ce qu'on enregistre : un commit = une modification logique."},
+  {q:"Enregistre ton travail avec le message « feat: stats ».", r:[/^git commit -m ("feat: stats"|'feat: stats')$/], sol:'git commit -m "feat: stats"', why:"commit prend une photo de l'index. -m permet d'écrire le message directement, entre guillemets."},
+  {q:"Tu es sur main Va sur la branche develop.", r:[/^git (switch|checkout) develop$/], sol:"git switch develop", why:"switch = changer de branche (checkout est l'ancienne commande)."},
+  {q:"Crée la branche feature/42-stats et va dessus.", r:[/^git switch -c feature\/42-stats$/, /^git checkout -b feature\/42-stats$/], sol:"git switch -c feature/42-stats", why:"-c veut dire « créer » : la branche est créée et on y va tout de suite."},
+  {q:"Affiche la liste de tes branches.", r:[/^git branch( -a| --all| -v)?$/], sol:"git branch", why:"L'étoile * montre la branche où tu te trouves."},
+  {q:"feature/42-stats est fusionnée. Supprime-la sur ton PC.", r:[/^git branch -d feature\/42-stats$/], sol:"git branch -d feature/42-stats", why:"-d supprime une branche déjà fusionnée. Si elle ne l'est pas, Git refuse : c'est une sécurité."},
+  {q:"Récupère les nouveautés de GitHub SANS rien fusionner.", r:[/^git fetch( origin)?$/], sol:"git fetch", why:"fetch télécharge seulement. Tes fichiers ne changent pas."},
+  {q:"Télécharge ET intègre les nouveautés de GitHub.", r:[/^git pull( origin (develop|main))?$/], sol:"git pull", why:"pull = fetch + merge : on télécharge, puis on fusionne."},
+  {q:"Envoie tes commits sur GitHub (ta branche est déjà reliée).", r:[/^git push$/], sol:"git push", why:"push envoie tes commits vers le dépôt distant."},
+  {q:"Affiche l'historique, un commit par ligne.", r:[/^git log --oneline( -\d+)?$/], sol:"git log --oneline", why:"--oneline = une ligne par commit : l'empreinte courte et le message."},
+  {q:"Qu'as-tu modifié mais PAS encore ajouté avec git add ?", r:[/^git diff$/], sol:"git diff", why:"diff, sans option, montre ce que tu as changé et qui n'est pas encore dans l'index."},
+  {q:"Que contient exactement le prochain commit ?", r:[/^git diff (--staged|--cached)$/], sol:"git diff --staged", why:"--staged montre ce qui est déjà dans l'index, donc ce qui partira au prochain commit."},
+  {q:"Mets de côté tes modifs en cours pour changer de branche.", r:[/^git stash( push)?$/, /^git stash push -m (".+"|'.+')$/], sol:"git stash", why:"stash range ton travail dans un tiroir et nettoie ton dossier."},
+  {q:"Ressors les modifs que tu avais mises de côté.", r:[/^git stash (pop|apply)$/], sol:"git stash pop", why:"pop remet le dernier travail rangé et le retire du tiroir."},
+  {q:"Affiche la liste des travaux mis de côté.", r:[/^git stash list$/], sol:"git stash list", why:"list montre la pile des tiroirs : stash@{0} est le plus récent."},
+  {q:"Tu es sur ta branche. Intègre develop dedans.", r:[/^git merge (origin\/)?develop$/], sol:"git merge develop", why:"merge fusionne la branche nommée DANS la branche où tu te trouves."},
+  {q:"Conflit ingérable Abandonne la fusion en cours.", r:[/^git merge --abort$/], sol:"git merge --abort", why:"--abort remet tout comme avant la fusion. Rien n'est perdu."},
+  {q:"Tu as réparé le conflit dans notes.py. Dis à Git qu'il est résolu.", r:[/^git add (gestion_notes\/)?notes\.py$/], sol:"git add notes.py", why:"Après un conflit, git add veut dire « ce fichier est réglé ». Ensuite, on termine avec git commit."},
+  {q:"Tu as massacré notes.py Remets-le comme au dernier commit.", r:[/^git restore (gestion_notes\/)?notes\.py$/, /^git checkout -- (gestion_notes\/)?notes\.py$/], sol:"git restore notes.py", why:"restore jette tes modifications et remet la version du dernier commit. Attention : c'est définitif."},
+  {q:"git add secret.txt par erreur Retire-le de l'index sans supprimer le fichier.", r:[/^git restore --staged secret\.txt$/, /^git reset (HEAD )?secret\.txt$/], sol:"git restore --staged secret.txt", why:"--staged retire le fichier de la liste du prochain commit. Le fichier reste sur ton disque."},
+  {q:"Qui a écrit chaque ligne de lecture.py ?", r:[/^git blame (gestion_notes\/)?lecture\.py$/], sol:"git blame gestion_notes/lecture.py", why:"blame affiche, pour chaque ligne, son auteur et le commit qui l'a écrite."},
+  {q:"Ton commit a disparu après un reset Affiche l'historique de HEAD.", r:[/^git reflog( -\d+)?$/], sol:"git reflog", why:"reflog note chaque déplacement de HEAD. Un commit n'est presque jamais vraiment perdu."},
+  {q:"Crée un dépôt Git dans le dossier actuel.", r:[/^git init$/], sol:"git init", why:"init crée le dossier caché .git : c'est lui, le dépôt. Le supprimer efface tout l'historique."},
+  {q:"Affiche l'adresse du dépôt distant (origin).", r:[/^git remote -v$/], sol:"git remote -v", why:"-v affiche les adresses utilisées pour fetch et pour push."},
+  {q:"Affiche la liste des tags (les versions).", r:[/^git tag( -l| --list)?$/], sol:"git tag", why:"Un tag est une étiquette fixe sur un commit, par exemple v1.0.0."},
+  {q:"Montre le détail du dernier commit.", r:[/^git show( HEAD)?( --stat)?$/, /^git show --stat HEAD$/], sol:"git show HEAD", why:"show affiche l'auteur, la date, le message et les changements d'un commit. HEAD = le commit où tu es."}
+];
+const DIFFICILE = [
+  {q:"Le dernier commit, déjà poussé, a tout cassé Annule-le sans réécrire l'historique.", r:[/^git revert (--no-edit )?HEAD$/], sol:"git revert HEAD", why:"revert crée un NOUVEAU commit qui fait l'inverse. L'historique partagé reste intact : c'est la bonne méthode quand c'est déjà sur GitHub."},
+  {q:"Annule ton dernier commit (pas poussé) mais GARDE tes modifs prêtes à recommiter.", r:[/^git reset --soft HEAD(~1?|\^)$/], sol:"git reset --soft HEAD~1", why:"--soft recule la branche d'un commit mais garde tout dans l'index. HEAD~1 = le commit d'avant."},
+  {q:"reset --hard par erreur Reviens à la position juste d'avant (HEAD@{1}).", r:[/^git reset --hard HEAD@\{1\}$/], sol:"git reset --hard HEAD@{1}", why:"HEAD@{1} = l'endroit où était HEAD juste avant (on le voit dans le reflog). On y retourne."},
+  {q:"Nettoie tes 3 derniers commits (fusionner les « wip ») avant la PR.", r:[/^git rebase (-i|--interactive) HEAD~3$/], sol:"git rebase -i HEAD~3", why:"rebase -i ouvre une liste : pick garde, fixup fusionne avec le précédent, drop supprime."},
+  {q:"Ta branche perso est en retard. Rejoue tes commits par-dessus main.", r:[/^git rebase (origin\/)?main$/], sol:"git rebase main", why:"rebase remet tes commits à la suite de main : historique en ligne droite. Jamais sur une branche partagée !"},
+  {q:"Le rebase part en vrille Annule-le.", r:[/^git rebase --abort$/], sol:"git rebase --abort", why:"--abort remet ta branche exactement comme avant le rebase."},
+  {q:"Push refusé (fetch first). Récupère le travail des autres et rejoue ton commit après, sans commit de fusion.", r:[/^git pull --rebase( origin main)?$/], sol:"git pull --rebase", why:"pull --rebase télécharge, puis remet ton commit après ceux des autres. Ensuite : git push."},
+  {q:"Copie le commit a1b2c3d (d'une autre branche) sur ta branche.", r:[/^git cherry-pick a1b2c3d$/], sol:"git cherry-pick a1b2c3d", why:"cherry-pick = cueillir UN commit précis. Parfait pour reporter un correctif."},
+  {q:"Crée la branche release/1.x à partir du tag v1.0.0 et va dessus.", r:[/^git switch -c release\/1\.x v1\.0\.0$/, /^git checkout -b release\/1\.x v1\.0\.0$/], sol:"git switch -c release/1.x v1.0.0", why:"Le dernier mot dit d'où part la nouvelle branche : ici, de la version v1.0.0."},
+  {q:"Le code est cassé maintenant (HEAD) mais marchait à v1.0.0. Lance bisect.", r:[/^git bisect start HEAD v1\.0\.0$/], sol:"git bisect start HEAD v1.0.0", why:"On donne d'abord le commit cassé, puis un commit sain. Git coupe ensuite l'historique en deux à chaque étape."},
+  {q:"Bisect est lancé. Laisse le script ./test.sh trouver le coupable tout seul.", r:[/^git bisect run (sh )?(\.\/)?test\.sh$/], sol:"git bisect run ./test.sh", why:"run lance le script sur chaque commit testé : sortie 0 = sain, sinon = cassé."},
+  {q:"Bisect a trouvé le coupable Reviens sur ta branche de départ.", r:[/^git bisect reset$/], sol:"git bisect reset", why:"reset termine la recherche et te ramène là où tu étais."},
+  {q:"Crée le tag annoté v1.2.0 avec un message.", r:[/^git tag -a v1\.2\.0 -m (".+"|'.+')$/], sol:'git tag -a v1.2.0 -m "Version 1.2.0"', why:"-a = tag annoté (auteur, date, message). -m = le message, entre guillemets."},
+  {q:"Publie le tag v1.2.0 sur GitHub pour déclencher la release.", r:[/^git push origin v1\.2\.0$/, /^git push (origin )?--tags$/], sol:"git push origin v1.2.0", why:"Un git push normal n'envoie pas les tags : il faut le nommer."},
+  {q:"Premier push de feature/42-stats : envoie-la ET relie-la à origin.", r:[/^git push (-u|--set-upstream) origin feature\/42-stats$/], sol:"git push -u origin feature/42-stats", why:"-u relie ta branche locale à la distante. Après, un simple git push suffit."},
+  {q:"Faute dans le message du dernier commit (pas poussé). Remplace-le par « feat: minimum ».", r:[/^git commit --amend -m ("feat: minimum"|'feat: minimum')$/], sol:'git commit --amend -m "feat: minimum"', why:"--amend remplace le dernier commit. À faire SEULEMENT s'il n'est pas encore poussé."},
+  {q:"Fichier oublié (déjà « add ») dans ton dernier commit. Ajoute-le sans changer le message.", r:[/^git commit --amend --no-edit$/], sol:"git commit --amend --no-edit", why:"--no-edit garde le même message : le fichier rejoint simplement le dernier commit."},
+  {q:"Dessine l'historique de TOUTES les branches, une ligne par commit.", r:[/^git log( --oneline| --graph| --all){3}$/], sol:"git log --oneline --graph --all", why:"--graph dessine les branches, --all les montre toutes, --oneline une ligne par commit."},
+  {q:".env a été commité par erreur Arrête de le suivre, mais garde le fichier sur ton PC.", r:[/^git rm --cached \.env$/], sol:"git rm --cached .env", why:"--cached retire le fichier du suivi de Git sans l'effacer. Ensuite : .env dans le .gitignore, et on change le secret !"},
+  {q:"Ramène notes.py tel qu'il était il y a 2 commits.", r:[/^git restore --source[= ]HEAD~2 (gestion_notes\/)?notes\.py$/], sol:"git restore --source=HEAD~2 notes.py", why:"--source dit de quel commit prendre le fichier. HEAD~2 = deux commits en arrière."},
+  {q:"Relie ton dépôt local à git@github.com:equipe/gestion-notes.git sous le nom origin.", r:[/^git remote add origin git@github\.com:equipe\/gestion-notes\.git$/], sol:"git remote add origin git@github.com:equipe/gestion-notes.git", why:"remote add enregistre l'adresse de GitHub sous un petit nom : origin."},
+  {q:"Dans ton fork, récupère les nouveautés du dépôt d'origine (remote upstream).", r:[/^git fetch upstream$/], sol:"git fetch upstream", why:"upstream = le dépôt d'origine du fork. fetch télécharge ses nouveautés."},
+  {q:"Range ton travail en cours avec le message « travail en cours ».", r:[/^git stash push -m ("travail en cours"|'travail en cours')$/], sol:'git stash push -m "travail en cours"', why:"push -m donne un nom au tiroir : plus facile à retrouver dans git stash list."},
+  {q:"Depuis quelle version (tag) es-tu, et combien de commits après ?", r:[/^git describe( --tags)?$/], sol:"git describe --tags", why:"Réponse du type v1.0.0-1-ge39412c : 1 commit après v1.0.0."},
+  {q:"Quelle branche distante suit chacune de tes branches locales ?", r:[/^git branch -vv$/], sol:"git branch -vv", why:"-vv affiche [origin/main] à côté de chaque branche suivie, avec ahead/behind."},
+  {q:"Va voir le vieux commit a1b2c3d sans être sur une branche (HEAD détaché).", r:[/^git switch --detach a1b2c3d$/, /^git checkout a1b2c3d$/], sol:"git switch --detach a1b2c3d", why:"--detach = regarder un ancien commit sans bouger aucune branche."},
+  {q:"Configure Git pour que git pull fasse un rebase par défaut.", r:[/^git config --global pull\.rebase true$/], sol:"git config --global pull.rebase true", why:"Ce réglage évite les commits de fusion inutiles à chaque git pull."},
+  {q:"Crée la release GitHub v1.2.0 avec des notes générées automatiquement (GitHub CLI).", r:[/^gh release create v1\.2\.0 --generate-notes( .+)?$/], sol:"gh release create v1.2.0 --generate-notes", why:"gh = l'outil de GitHub dans le terminal. --generate-notes écrit les notes à partir des PR."},
+  {q:"Annule le dernier commit local ET efface tout le travail en cours", r:[/^git reset --hard HEAD(~1?|\^)$/], sol:"git reset --hard HEAD~1", why:"--hard recule ET écrase tes fichiers. Dangereux : seul le reflog peut te sauver."},
+  {q:"Configure ton nom pour tous tes dépôts : Awa Ngono.", r:[/^git config --global user\.name ("Awa Ngono"|'Awa Ngono')$/], sol:'git config --global user.name "Awa Ngono"', why:"Ce nom apparaît dans chaque commit. --global = pour tous tes dépôts."}
+];
+
+// Hasard « à graine » : le même pseudo donne toujours le même ordre de questions,
+// un pseudo différent donne un ordre différent.
+function hash(str) { let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } return h >>> 0; }
+function rng(seed) { let a = seed >>> 0; return function () { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function melanger(n, r) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const cle = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim().replace(/\s+/g, "-");
+const norm = s => s.replace(/[“”«»]/g, '"').replace(/[‘’]/g, "'").trim().replace(/^\$\s*/, "").replace(/\s+/g, " ").replace(/^git\b/i, "git").replace(/^gh\b/i, "gh");
+const GRAINE = 32258;   // graine du tirage : la changer donne d'autres ordres de questions
+const pool = niv => niv === "difficile" ? DIFFICILE : NORMAL;
+function questionN(pseudo, niv, idx) {
+  const p = pool(niv), cycle = Math.floor(idx / p.length);
+  const ordre = melanger(p.length, rng(hash(pseudo + "|" + niv + "|" + cycle) + GRAINE));
+  return p[ordre[idx % p.length]];
+}
+function choix(pseudo, idx, q) {
+  const r = rng(hash(pseudo + "|choix|" + idx));
+  const autres = [...new Set(NORMAL.map(x => x.sol))].filter(s => s !== q.sol), pris = [];
+  while (pris.length < 3) { const s = autres[Math.floor(r() * autres.length)]; if (!pris.includes(s)) pris.push(s); }
+  const tous = [q.sol, ...pris];
+  return melanger(4, r).map(i => tous[i]);
+}
+// DATA-END
+
+// =====================================================================
+// 2. ICÔNES (dessinées en SVG, aucune dépendance externe)
+// =====================================================================
+const ICONES = {
+  bug: '<rect x="7" y="8" width="10" height="12" rx="5"/><path d="M9 8a3 3 0 0 1 6 0M3 13h4M17 13h4M4 7l3 3M20 7l-3 3M4 20l3-2M20 20l-3-2M12 12v8"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+  trophee: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3a3 3 0 0 1-3 4M7 5H4a3 3 0 0 0 3 4"/>',
+  play: '<path d="M7 4l13 8-13 8z" fill="currentColor"/>',
+  pause: '<rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor"/><rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor"/>',
+  son: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',
+  muet: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/>',
+  drapeau: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  flamme: '<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 1 2 2 3 3 3 0-3-1-5 0-8z"/>',
+  ok: '<path d="M5 12l5 5 9-10"/>',
+  ko: '<path d="M6 6l12 12M18 6L6 18"/>',
+  ampoule: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
+  horloge: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  rejouer: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
+  maison: '<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',
+  retour: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  livre: '<path d="M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM8 7h8"/>',
+  eclair: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  point: '<circle cx="12" cy="12" r="7"/>',
+  entree: '<path d="M20 5v7a3 3 0 0 1-3 3H5M9 11l-4 4 4 4"/>'
+};
+const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONES[n]}</svg>`;
+
+// =====================================================================
+// 3. NIVEAUX, JOUEURS ET SAUVEGARDE
+// =====================================================================
+const NIV = {
+  facile:    {label:"Facile",    couleur:"#3fb950", approche:.022, temps:18, gain:.25, perte:.12, desc:"On te propose 4 commandes : choisis la bonne."},
+  normal:    {label:"Normal",    couleur:"#e3b341", approche:.026, temps:24, gain:.22, perte:.15, desc:"Les commandes de base, à taper toi-même. Plus de temps pour écrire."},
+  difficile: {label:"Difficile", couleur:"#f85149", approche:.030, temps:16, gain:.25, perte:.15, desc:"Commandes avancées (rebase, bisect, reset, tags…), à taper vite."}
+};
+const BRAVO = ["Bien joué !", "Le bug a glissé sur ton commit.", "Linus Torvalds est fier de toi.", "Propre. Très propre.", "Le prof valide.", "Le bug pleure dans un coin.", "Commit parfait."];
+const RATE = ["Aïe…", "Le bug se lèche les babines.", "Oups, conflit dans ton cerveau.", "Même Git est gêné."];
+const STORE = "gitEscape.v2";
+let db = {joueurs: {}};
+try { db = JSON.parse(localStorage.getItem(STORE)) || db; } catch (e) {}
+const sauver = () => { try { localStorage.setItem(STORE, JSON.stringify(db)); } catch (e) {} };
+const S = () => ({best: 0, parties: 0, bons: 0, total: 0});
+let joueur = null;
+const J = () => db.joueurs[joueur];
+
+// =====================================================================
+// 4. OUTILS
+// =====================================================================
+const $ = id => document.getElementById(id);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let son = true, ac = null;
+function bip(f, d, type = "sine", v = .07, delai = 0) {
+  if (!son) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + delai;
+    o.type = type; o.frequency.setValueAtTime(f, t0); g.gain.setValueAtTime(v, t0);
+    g.gain.exponentialRampToValueAtTime(.0001, t0 + d); o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + d);
+  } catch (e) {}
+}
+const cv = $("c"), ctx = cv.getContext("2d");
+let W = 0, H = 0, K = 1;
+function resize() {
+  const r = $("scene").getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  W = Math.max(1, r.width); H = Math.max(1, r.height); cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+  K = Math.max(.7, Math.min(1.7, H / 320));                  // taille des personnages selon l'écran
+}
+addEventListener("resize", resize);
+if (window.ResizeObserver) new ResizeObserver(resize).observe($("scene"));
+
+// =====================================================================
+// 5. ÉCRANS (connexion, menu, pause, classement, fin)
+// =====================================================================
+let etat = "menu";
+function afficher(html, voile = false) { $("ecran").innerHTML = html; $("overlay").classList.toggle("voile", voile); $("overlay").classList.remove("hidden"); }
+function cacher() { $("overlay").classList.add("hidden"); }
+const puce = n => `<svg class="ic" viewBox="0 0 24 24" style="--c:${NIV[n].couleur};color:${NIV[n].couleur};fill:${NIV[n].couleur}">${ICONES.point}</svg>`;
+function horsJeu() { $("pause").classList.add("hidden"); $("badge").classList.add("hidden"); }
+
+function ecranLogin() {
+  etat = "menu"; joueur = null; horsJeu();
+  const liste = Object.entries(db.joueurs);
+  afficher(`<svg class="ic grosse-ic" viewBox="0 0 24 24">${ICONES.bug}</svg>
+    <h1 class="titre-jeu">Git Escape</h1>
+    <p class="sous">Le <b>Bug</b> te poursuit sur la branche. Tape les bonnes commandes Git pour lui échapper !</p>
+    <div class="carte"><label for="pseudo">${ic("user")} Ton pseudo</label>
+      <div class="ligne"><input id="pseudo" maxlength="20" placeholder="ex. Calixta" autocomplete="off"><button id="go">${ic("entree")} Entrer</button></div>
+      ${liste.length ? `<p class="petit">Déjà inscrits sur cet appareil (clique pour continuer) :</p><div class="chips">${liste.map(([k, j]) => `<button class="chip" data-k="${k}">${ic("user")} ${esc(j.nom)}</button>`).join("")}</div>` : ""}
+    </div>
+    <p class="petit">Chaque joueur a sa propre partie (questions dans un ordre qui lui est propre), ses records et sa progression, enregistrés dans ce navigateur.</p>`);
+  const go = () => { const n = $("pseudo").value.trim(); if (cle(n)) connecter(n); };
+  $("go").onclick = go;
+  $("pseudo").onkeydown = e => { if (e.key === "Enter") go(); };
+  document.querySelectorAll(".chip").forEach(b => b.onclick = () => connecter(db.joueurs[b.dataset.k].nom));
+}
+function connecter(nom) {
+  const k = cle(nom);
+  if (!db.joueurs[k]) db.joueurs[k] = {nom, stats: {facile: S(), normal: S(), difficile: S()}, partie: null};
+  joueur = k; sauver(); ecranMenu();
+}
+function ecranMenu() {
+  etat = "menu"; horsJeu(); const j = J(), p = j.partie;
+  const lignes = Object.keys(NIV).map(n => { const s = j.stats[n]; return `<tr><td>${puce(n)} ${NIV[n].label}</td><td>${s.best} m</td><td>${s.parties}</td><td>${s.total ? Math.round(s.bons / s.total * 100) + " %" : "–"}</td></tr>`; }).join("");
+  afficher(`<h1>Salut ${esc(j.nom)}</h1>
+    ${p ? `<button class="grand" id="cont"><span>${ic("play")} Continuer ma partie</span><small>${NIV[p.niv].label} · ${Math.floor(p.dist)} m · question ${p.idx + 1}</small></button>` : ""}
+    <p class="sous">${p ? "…ou une nouvelle partie :" : "Choisis ton niveau :"}</p>
+    <div class="niveaux">${Object.entries(NIV).map(([n, c]) => `<button class="niv" data-n="${n}" style="--c:${c.couleur}"><b>${ic("point")} ${c.label}</b><span>${c.desc}</span></button>`).join("")}</div>
+    <div class="carte"><table><tr><th>Niveau</th><th>Record</th><th>Parties</th><th>Réussite</th></tr>${lignes}</table></div>
+    <div class="ligne"><button class="sec" id="classement">${ic("trophee")} Classement</button><button class="sec" id="changer">${ic("user")} Changer de joueur</button></div>`);
+  if (p) $("cont").onclick = () => demarrer(p.niv, p);
+  document.querySelectorAll(".niv").forEach(b => b.onclick = () => demarrer(b.dataset.n, null));
+  $("classement").onclick = ecranClassement;
+  $("changer").onclick = ecranLogin;
+}
+function ecranClassement() {
+  const blocs = Object.keys(NIV).map(n => {
+    const top = Object.values(db.joueurs).filter(j => j.stats[n].parties).sort((a, b) => b.stats[n].best - a.stats[n].best).slice(0, 5);
+    return `<div class="carte"><b>${puce(n)} ${NIV[n].label}</b>${top.length ? `<table>${top.map((j, i) => `<tr><td><span class="rang r${i + 1}">${i + 1}</span>${esc(j.nom)}</td><td>${j.stats[n].best} m</td></tr>`).join("")}</table>` : `<p class="petit">Personne n'a encore joué.</p>`}</div>`;
+  }).join("");
+  afficher(`<h1>${ic("trophee")} Classement</h1>${blocs}<button class="sec" id="retour" style="width:100%">${ic("retour")} Retour</button>`);
+  $("retour").onclick = joueur ? ecranMenu : ecranLogin;
+}
+function ecranPause() {
+  afficher(`<svg class="ic grosse-ic" viewBox="0 0 24 24" style="color:var(--jaune)">${ICONES.pause}</svg>
+    <h1>Pause</h1>
+    <p class="sous">${NIV[G.niv].label} · ${Math.floor(G.dist)} m · série ${G.serie}</p>
+    <div class="pile">
+      <button id="reprendre">${ic("play")} Reprendre</button>
+      <button class="sec" id="recommencer">${ic("rejouer")} Recommencer ce niveau</button>
+      <button class="sec" id="menu">${ic("maison")} Menu principal</button>
+    </div>
+    <p class="petit">Ta partie est sauvegardée : depuis le menu, « Continuer ma partie » la reprend.</p>`, true);
+  $("reprendre").onclick = reprendre;
+  $("recommencer").onclick = () => demarrer(G.niv, null);
+  $("menu").onclick = ecranMenu;
+}
+function ecranFin(d, record) {
+  const liste = G.rates.map(x => `<li><code>${esc(x.sol)}</code><br>${esc(x.why)}</li>`).join("");
+  afficher(`<svg class="ic grosse-ic" viewBox="0 0 24 24">${ICONES.bug}</svg><h1>Rattrapé !</h1>
+    <p class="sous">${NIV[G.niv].label} · tu as tenu <b>${d} m</b>${record ? " · nouveau record !" : ""}</p>
+    <div class="carte">${G.rates.length ? `<b>${ic("livre")} À réviser</b><ul class="revoir">${liste}</ul>` : `<b>${ic("ok")} Aucune erreur, juste trop lent.</b>`}</div>
+    <div class="ligne"><button id="rejouer">${ic("rejouer")} Rejouer</button><button class="sec" id="menu">${ic("maison")} Menu</button></div>`);
+  $("rejouer").onclick = () => demarrer(G.niv, null);
+  $("menu").onclick = ecranMenu;
+}
+
+// =====================================================================
+// 6. LA PARTIE
+// =====================================================================
+const G = {niv: "normal", dist: 0, gap: 1, serie: 0, idx: 0, rates: [], actif: null, reste: 0, max: 12, pause: 1};
+let t = 0, scroll = 0, shake = 0, flash = 0, boost = 0, parts = [], textes = [];
+const etape = () => Math.floor(G.dist / 150);
+
+function sauverPartie() { J().partie = {niv: G.niv, dist: G.dist, gap: G.gap, serie: G.serie, idx: G.idx, rates: G.rates}; sauver(); }
+function demarrer(niv, rep) {
+  Object.assign(G, {niv, dist: rep ? rep.dist : 0, gap: rep ? Math.max(.45, rep.gap) : 1, serie: rep ? rep.serie : 0,
+    idx: rep ? rep.idx : 0, rates: rep ? rep.rates.slice() : [], actif: null, pause: 1.2});
+  etat = "jeu"; parts = []; textes = []; cacher(); sauverPartie();
+  const b = $("badge"); b.innerHTML = ic("point") + NIV[niv].label; b.style.color = NIV[niv].couleur; b.classList.remove("hidden");
+  $("pause").classList.remove("hidden");
+  $("serie").textContent = G.serie; fb("", "");
+  $("probleme").textContent = rep ? "On reprend ! Cours !" : "Cours !";
+  $("f").classList.toggle("hidden", niv === "facile"); $("choix").classList.toggle("hidden", niv !== "facile"); $("choix").innerHTML = "";
+  $("cmd").value = ""; if (niv !== "facile") $("cmd").focus();
+  bip(440, .1); bip(660, .12, "sine", .07, .1);
+}
+function mettrePause() {
+  if (etat !== "jeu") return;
+  etat = "pause"; sauverPartie(); $("cmd").blur(); ecranPause();
+}
+function reprendre() {
+  if (etat !== "pause") return;
+  etat = "jeu"; dernier = performance.now(); cacher();
+  if (G.actif && G.niv !== "facile") $("cmd").focus();
+}
+function nouvelleQuestion() {
+  const c = NIV[G.niv], q = questionN(joueur, G.niv, G.idx);
+  G.actif = q; G.max = Math.max(c.temps - 6, c.temps - etape()); G.reste = G.max;
+  $("probleme").textContent = q.q;
+  if (G.niv === "facile") {
+    $("choix").innerHTML = choix(joueur, G.idx, q).map(s => `<button type="button" data-s="${esc(s)}">${esc(s)}</button>`).join("");
+    document.querySelectorAll("#choix button").forEach(b => b.onclick = () => verifier(b.dataset.s));
+  } else { $("cmd").value = ""; $("cmd").focus(); }
+}
+function verifier(v) {
+  if (etat !== "jeu" || !G.actif) return;
+  const q = G.actif, bon = G.niv === "facile" ? v === q.sol : q.r.some(re => re.test(norm(v)));
+  bon ? reussi() : rate(pick(RATE), "ko");
+}
+function fb(cls, html) { const f = $("feedback"); f.className = cls; f.innerHTML = html; }
+function stat(bon) { const s = J().stats[G.niv]; s.total++; if (bon) s.bons++; }
+function reussi() {
+  const c = NIV[G.niv]; G.serie++; stat(true);
+  const bonus = G.serie % 3 === 0;
+  G.gap = Math.min(1, G.gap + (bonus ? c.gain + .12 : c.gain));
+  if (bonus) boost = 1.5;
+  fb("ok", (bonus ? `${ic("eclair")} <b>SÉRIE x${G.serie} !</b> Le bug mange la poussière.` : `${ic("ok")} ${pick(BRAVO)}`));
+  explosion(); textes.push({txt: bonus ? "BOOST !" : "+ avance", x: W * .68, y: H * .4, vie: 1, c: "#3fb950"});
+  bip(660, .1); bip(990, .14, "sine", .07, .09); if (bonus) bip(1320, .18, "triangle", .06, .2);
+  finQuestion();
+}
+function rate(msg, icone) {
+  const q = G.actif; G.serie = 0; stat(false);
+  G.gap -= NIV[G.niv].perte; shake = .45; flash = .5;
+  if (!G.rates.some(x => x.sol === q.sol)) G.rates.push({sol: q.sol, why: q.why});
+  fb("ko", `${ic(icone)} ${msg} La réponse : <code>${esc(q.sol)}</code><br><span class="doux">${ic("ampoule")} ${esc(q.why)}</span>`);
+  textes.push({txt: "le bug approche !", x: W * .4, y: H * .4, vie: 1, c: "#f85149"});
+  bip(180, .3, "sawtooth", .06);
+  finQuestion();
+}
+function finQuestion() {
+  G.actif = null; G.idx++; G.pause = 2.4; $("serie").textContent = G.serie;
+  $("probleme").textContent = "…"; $("cmd").value = ""; $("choix").innerHTML = "";
+  sauverPartie();
+}
+function gameOver() {
+  etat = "fin"; G.actif = null; $("pause").classList.add("hidden");
+  const j = J(), s = j.stats[G.niv], d = Math.floor(G.dist), record = d > s.best;
+  s.parties++; if (record) s.best = d; j.partie = null; sauver();
+  $("bar").style.width = "0"; $("probleme").textContent = "Game over."; $("choix").innerHTML = "";
+  bip(400, .2, "square", .05); bip(300, .2, "square", .05, .2); bip(200, .4, "square", .05, .4);
+  setTimeout(() => ecranFin(d, record), 1200);
+}
+
+// =====================================================================
+// 7. DÉCOR ET ANIMATION
+// =====================================================================
+const etoiles = Array.from({length: 80}, () => ({x: Math.random() * 2400, y: Math.random(), r: Math.random() * 1.8 + .5, v: Math.random() * 3 + 1}));
+const serveurs = Array.from({length: 18}, (_, i) => ({w: 40 + Math.random() * 50, h: .25 + Math.random() * .5, l: Math.floor(Math.random() * 6) + 3, x: i * 110}));
+const MOTS = ["git commit", "merge", "HEAD~1", "rebase -i", "v1.2.0", "origin/main", "git push", "stash", "a1b2c3d", "bisect", "--amend", "develop"];
+const mots = Array.from({length: 12}, (_, i) => ({m: MOTS[i % MOTS.length], x: i * 230 + Math.random() * 80, y: .15 + Math.random() * .4}));
+
+function explosion() {
+  const x = W * .68, y = H * .74 - 40 * K;
+  for (let i = 0; i < 30; i++) parts.push({x, y, vx: (Math.random() - .5) * 360, vy: -Math.random() * 340, vie: 1, c: pick(["#3fb950", "#58a6ff", "#e3b341", "#a371f7"])});
+}
+
+function update(dt) {
+  if (etat === "pause") return;                                // tout est figé pendant la pause
+  t += dt;
+  const vitesse = etat === "jeu" ? 6 + etape() * 1.2 + (boost > 0 ? 4 : 0) : 2.5;
+  scroll += dt * vitesse * 25;
+  if (etat === "jeu") {
+    const c = NIV[G.niv];
+    G.dist += dt * vitesse;
+    G.gap -= dt * (c.approche + etape() * .005);
+    if (G.actif) { G.reste -= dt; if (G.reste <= 0) rate("Trop lent !", "horloge"); }
+    else { G.pause -= dt; if (G.pause <= 0) nouvelleQuestion(); }
+    if (G.gap <= 0) { G.gap = 0; gameOver(); }
+    $("dist").textContent = Math.floor(G.dist);
+    $("bar").style.width = (G.actif ? G.reste / G.max * 100 : 0) + "%";
+  }
+  shake = Math.max(0, shake - dt); flash = Math.max(0, flash - dt); boost = Math.max(0, boost - dt);
+  parts.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 620 * dt; p.vie -= dt * 1.1; });
+  parts = parts.filter(p => p.vie > 0);
+  textes.forEach(x => { x.y -= 30 * dt; x.vie -= dt * .8; });
+  textes = textes.filter(x => x.vie > 0);
+}
+
+function rond(x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+const boucler = (x, larg) => ((x % larg) + larg) % larg;
+
+function dessinerDecor(gy) {
+  const ciel = ctx.createLinearGradient(0, 0, 0, gy);
+  ciel.addColorStop(0, "#070b1a"); ciel.addColorStop(1, "#2a1a5e");
+  ctx.fillStyle = ciel; ctx.fillRect(0, 0, W, gy);
+  etoiles.forEach(s => { ctx.globalAlpha = .3 + .7 * Math.abs(Math.sin(t * s.v + s.x)); ctx.fillStyle = "#fff"; ctx.fillRect(boucler(s.x - scroll * .04, W + 20) - 10, s.y * gy * .7, s.r, s.r); });
+  ctx.globalAlpha = 1;
+  const lx = W * .84, ly = gy * .22, lr = 24 * K;               // la lune « Git »
+  ctx.shadowColor = "#f0883e"; ctx.shadowBlur = 30; ctx.fillStyle = "#f0883e"; ctx.beginPath(); ctx.arc(lx, ly, lr, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+  ctx.save(); ctx.translate(lx, ly); ctx.scale(K, K);
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-8, 10); ctx.lineTo(-8, -10); ctx.moveTo(-8, 2); ctx.quadraticCurveTo(8, 2, 8, -8); ctx.stroke();
+  ctx.fillStyle = "#fff"; [[-8, 10], [-8, -10], [8, -8]].forEach(([a, b]) => { ctx.beginPath(); ctx.arc(a, b, 3.5, 0, 7); ctx.fill(); });
+  ctx.restore();
+  ctx.font = Math.round(13 * K) + "px ui-monospace,monospace";
+  mots.forEach(m => { ctx.fillStyle = "rgba(163,113,247,.35)"; ctx.fillText(m.m, boucler(m.x - scroll * .25, W + 260) - 130, gy * m.y); });
+  const larg = Math.max(serveurs.length * 110, W + 120);
+  serveurs.forEach((s, i) => {
+    const x = boucler(s.x - scroll * .35, larg) - 100, h = s.h * gy * .6;
+    ctx.fillStyle = "#151b3d"; ctx.fillRect(x, gy - h, s.w, h);
+    for (let k = 0; k < s.l && 8 + k * 12 < h - 6; k++) {
+      ctx.fillStyle = Math.sin(t * 2 + i + k * 1.7) > .3 ? "#3fb950" : "#23305e"; ctx.fillRect(x + 6, gy - h + 8 + k * 12, 5, 4);
+      ctx.fillStyle = Math.sin(t * 3 + i * 2 + k) > .5 ? "#58a6ff" : "#23305e"; ctx.fillRect(x + 14, gy - h + 8 + k * 12, 5, 4);
+    }
+  });
+  const sol = ctx.createLinearGradient(0, gy, 0, H);
+  sol.addColorStop(0, "#111833"); sol.addColorStop(1, "#070b1a");
+  ctx.fillStyle = sol; ctx.fillRect(0, gy, W, H - gy);
+}
+
+function dessinerBranches(gy) {
+  const ecart = Math.min(34 * K, (H - gy) * .55);
+  ctx.lineCap = "round"; ctx.shadowBlur = 12; ctx.lineWidth = 4;
+  ctx.strokeStyle = ctx.shadowColor = "#3fb950"; ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+  ctx.strokeStyle = ctx.shadowColor = "#58a6ff"; ctx.beginPath(); ctx.moveTo(0, gy + ecart); ctx.lineTo(W, gy + ecart); ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.setLineDash([6, 6]); ctx.lineWidth = 2; ctx.strokeStyle = "#8b949e";
+  for (let x = -(scroll % 360); x < W + 360; x += 360) { ctx.beginPath(); ctx.moveTo(x, gy + ecart); ctx.lineTo(x + 60, gy); ctx.stroke(); }
+  ctx.setLineDash([]);
+  for (let x = -(scroll % 120); x < W + 120; x += 120) {
+    ctx.fillStyle = "#0b1020"; ctx.lineWidth = 3;
+    ctx.strokeStyle = "#3fb950"; ctx.beginPath(); ctx.arc(x, gy, 7, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#58a6ff"; ctx.beginPath(); ctx.arc(x + 60, gy + ecart, 7, 0, 7); ctx.fill(); ctx.stroke();
+  }
+  ctx.font = "bold 12px ui-monospace,monospace";
+  ctx.fillStyle = "#3fb950"; ctx.fillText("main", 8, gy - 12);
+  ctx.fillStyle = "#58a6ff"; ctx.fillText("develop", 8, gy + ecart + 20);
+}
+
+function dessinerHeros(x, y) {
+  const court = etat !== "fin", v = etat === "jeu" ? 12 : 6;
+  const bob = court ? Math.abs(Math.sin(t * v)) * 5 : 0, a = court ? Math.sin(t * v) * .7 : 0;
+  ctx.strokeStyle = "#c9d1d9"; ctx.lineWidth = 5; ctx.lineCap = "round";
+  [a, -a].forEach((ang, i) => { ctx.beginPath(); ctx.moveTo(x - 5 + i * 10, y - 16 - bob); ctx.lineTo(x - 5 + i * 10 + Math.sin(ang) * 12, y - 3); ctx.stroke(); });
+  ctx.fillStyle = "#2ea043"; rond(x - 15, y - 48 - bob, 30, 34, 9); ctx.fill();
+  ctx.fillStyle = "#3fb950"; rond(x - 15, y - 48 - bob, 30, 10, 6); ctx.fill();
+  ctx.shadowColor = "#58a6ff"; ctx.shadowBlur = 14; ctx.fillStyle = "#58a6ff"; ctx.fillRect(x + 6, y - 38 - bob, 18, 12); ctx.shadowBlur = 0;
+  ctx.fillStyle = "#8b949e"; ctx.fillRect(x + 4, y - 26 - bob, 22, 3);
+  ctx.fillStyle = "#0b1020"; ctx.font = "bold 7px monospace"; ctx.fillText(">_", x + 9, y - 29 - bob);
+  const hy = y - 60 - bob;
+  ctx.fillStyle = "#f2c9a0"; ctx.beginPath(); ctx.arc(x, hy, 13, 0, 7); ctx.fill();
+  ctx.fillStyle = "#3b2a1a"; ctx.beginPath(); ctx.arc(x, hy - 3, 13, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = "#f85149"; ctx.fillRect(x - 13, hy - 6, 26, 4);
+  ctx.beginPath(); ctx.moveTo(x - 13, hy - 5); ctx.lineTo(x - 24, hy - 10 + Math.sin(t * 15) * 3); ctx.lineTo(x - 22, hy - 2); ctx.fill();
+  const peur = G.gap < .3 && etat === "jeu", regard = peur ? -3 : 2;
+  if (etat === "fin") { ctx.fillStyle = "#0b1020"; ctx.font = "bold 9px monospace"; ctx.fillText("x", x - 1, hy + 4); ctx.fillText("x", x + 6, hy + 4); }
+  else {
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x + 2, hy + 1, 3.6, 0, 7); ctx.arc(x + 9, hy + 1, 3.6, 0, 7); ctx.fill();
+    ctx.fillStyle = "#0b1020"; ctx.beginPath(); ctx.arc(x + 2 + regard * .5, hy + 1, 1.8, 0, 7); ctx.arc(x + 9 + regard * .5, hy + 1, 1.8, 0, 7); ctx.fill();
+    if (peur) { ctx.fillStyle = "#58a6ff"; ctx.beginPath(); ctx.arc(x - 9, hy - 4 + (t * 40 % 10), 2.5, 0, 7); ctx.fill(); }
+  }
+}
+
+function dessinerBug(x, y) {
+  const bob = Math.abs(Math.sin(t * 9)) * 6, cy = y - 34 - bob;
+  ctx.strokeStyle = "#a12d27"; ctx.lineWidth = 3; ctx.lineCap = "round";
+  for (let i = 0; i < 3; i++) {
+    const lx = x - 16 + i * 16, s = Math.sin(t * 14 + i) * 6;
+    ctx.beginPath(); ctx.moveTo(lx, cy + 20); ctx.lineTo(lx - 8 + s, y - 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(lx + 4, cy + 20); ctx.lineTo(lx + 12 - s, y - 2); ctx.stroke();
+  }
+  ctx.beginPath(); ctx.moveTo(x + 10, cy - 26); ctx.quadraticCurveTo(x + 18, cy - 50, x + 30, cy - 46); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - 6, cy - 26); ctx.quadraticCurveTo(x - 4, cy - 52, x + 8, cy - 54); ctx.stroke();
+  ctx.fillStyle = "#e3b341"; ctx.beginPath(); ctx.arc(x + 30, cy - 46, 4, 0, 7); ctx.arc(x + 8, cy - 54, 4, 0, 7); ctx.fill();
+  ctx.shadowColor = "#f85149"; ctx.shadowBlur = 25 * (1 - G.gap) + 8;
+  ctx.fillStyle = "#f85149"; ctx.beginPath(); ctx.arc(x, cy, 30, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+  ctx.fillStyle = "#a12d27"; [[-14, -10, 6], [-6, 14, 5], [-20, 8, 4]].forEach(([dx, dy, r]) => { ctx.beginPath(); ctx.arc(x + dx, cy + dy, r, 0, 7); ctx.fill(); });
+  ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x + 8, cy - 10, 8, 0, 7); ctx.arc(x + 22, cy - 8, 7, 0, 7); ctx.fill();
+  ctx.fillStyle = "#0b1020"; ctx.beginPath(); ctx.arc(x + 11, cy - 9, 3.5, 0, 7); ctx.arc(x + 25, cy - 7, 3, 0, 7); ctx.fill();
+  ctx.strokeStyle = "#3b0d0b"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x + 1, cy - 21); ctx.lineTo(x + 15, cy - 17); ctx.moveTo(x + 17, cy - 17); ctx.lineTo(x + 29, cy - 19); ctx.stroke();
+  const bouche = 4 + Math.abs(Math.sin(t * 8)) * 10;
+  ctx.fillStyle = "#3b0d0b"; ctx.beginPath(); ctx.ellipse(x + 18, cy + 10, 10, bouche / 2 + 2, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = "#fff";
+  for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(x + 10 + i * 6, cy + 10 - bouche / 2); ctx.lineTo(x + 13 + i * 6, cy + 14 - bouche / 2); ctx.lineTo(x + 16 + i * 6, cy + 10 - bouche / 2); ctx.fill(); }
+  ctx.font = "bold 11px ui-monospace,monospace"; ctx.fillStyle = "#3b0d0b"; ctx.fillText("BUG", x - 22, cy + 4);
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  ctx.save();
+  if (shake > 0 && etat !== "pause") ctx.translate((Math.random() - .5) * 12, (Math.random() - .5) * 12);
+  const gy = H * .72, hx = W * .68, mx = hx - 75 * K - G.gap * W * .45;
+  dessinerDecor(gy);
+  dessinerBranches(gy);
+  if (boost > 0) {
+    ctx.strokeStyle = "rgba(255,255,255," + Math.min(.5, boost * .4) + ")"; ctx.lineWidth = 2;
+    for (let i = 0; i < 8; i++) { const yy = gy - 20 - ((i * 37 + t * 200) % (gy * .7)); const xx = boucler(W - (t * 900 + i * 140), W); ctx.beginPath(); ctx.moveTo(xx, yy); ctx.lineTo(xx + 60, yy); ctx.stroke(); }
+  }
+  ctx.save(); ctx.translate(hx, gy); ctx.scale(K, K); dessinerHeros(0, 0); ctx.restore();
+  const e = K * (1 + (1 - G.gap) * .35);
+  ctx.save(); ctx.translate(mx, gy); ctx.scale(e, e); dessinerBug(0, 0); ctx.restore();
+  parts.forEach(p => { ctx.globalAlpha = Math.max(0, p.vie); ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, 6, 6); });
+  ctx.font = "bold " + Math.round(18 * Math.min(K, 1.3)) + "px system-ui,sans-serif"; ctx.textAlign = "center";
+  textes.forEach(x => { ctx.globalAlpha = Math.max(0, x.vie); ctx.fillStyle = x.c; ctx.fillText(x.txt, x.x, x.y); });
+  ctx.globalAlpha = 1;
+  if (etat === "jeu" && G.gap < .25 && Math.sin(t * 10) > 0) { ctx.fillStyle = "#f85149"; ctx.fillText("ATTENTION : le bug arrive !", W / 2, 28); }
+  ctx.textAlign = "left";
+  ctx.restore();
+  if ((etat === "jeu" || etat === "pause") && G.gap < .35) {
+    const v = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .75);
+    v.addColorStop(0, "rgba(248,81,73,0)"); v.addColorStop(1, "rgba(248,81,73," + (.35 - G.gap) + ")");
+    ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+  }
+  if (flash > 0) { ctx.fillStyle = "rgba(248,81,73," + flash * .45 + ")"; ctx.fillRect(0, 0, W, H); }
+}
+
+// =====================================================================
+// 8. DÉMARRAGE ET CONTRÔLES
+// =====================================================================
+let dernier = performance.now();
+function boucle(now) { const dt = Math.min(.05, (now - dernier) / 1000); dernier = now; update(dt); draw(); requestAnimationFrame(boucle); }
+function envoyer() {
+  const v = $("cmd").value;
+  if (etat !== "jeu" || !v.trim()) return;
+  if (!G.actif) { fb("doux", `${ic("horloge")} Attends la prochaine question…`); return; }
+  verifier(v);
+}
+$("valider").addEventListener("click", envoyer);
+$("cmd").addEventListener("keydown", e => { if (e.key === "Enter" || e.keyCode === 13) { e.preventDefault(); envoyer(); } });
+$("pause").addEventListener("click", mettrePause);
+document.addEventListener("keydown", e => { if (e.key === "Escape") { if (etat === "jeu") mettrePause(); else if (etat === "pause") reprendre(); } });
+document.addEventListener("visibilitychange", () => { if (document.hidden) mettrePause(); });   // pause auto si on change d'onglet
+const majSon = () => { $("son").innerHTML = ic(son ? "son" : "muet"); };
+$("son").onclick = () => { son = !son; majSon(); };
+$("pause").innerHTML = ic("pause"); majSon();
+document.querySelectorAll("[data-ic]").forEach(e => { e.outerHTML = ic(e.dataset.ic); });
+$("valider").insertAdjacentHTML("afterbegin", ic("entree"));
+resize(); ecranLogin(); requestAnimationFrame(boucle);
+</script>
+</body>
+</html>
