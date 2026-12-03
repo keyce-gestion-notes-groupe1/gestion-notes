@@ -16,6 +16,8 @@ def main(argv=None):
                         help="exporter le classement (JSON si FICHIER finit par .json, sinon CSV)")
     parser.add_argument("--tri", choices=["nom", "moyenne"], default="moyenne",
                         help="ordre d'affichage : par nom ou par moyenne (par défaut)")
+    parser.add_argument("--coefficients", metavar="C1,C2,...",
+                        help="coefficients des notes, ex. 1,2,1 (moyenne pondérée)")
     args = parser.parse_args(argv)
 
     try:
@@ -26,7 +28,16 @@ def main(argv=None):
         print(f"Avertissement : {nom} n'a aucune note, ignoré du classement.", file=sys.stderr)
         del etudiants[nom]
 
-    lignes = classer(etudiants)
+    coefficients = None
+    if args.coefficients:
+        try:
+            coefficients = [float(c) for c in args.coefficients.split(",")]
+        except ValueError:
+            parser.error(f"Coefficients invalides : {args.coefficients} (exemple : 1,2,1)")
+    try:
+        lignes = classer(etudiants, coefficients)
+    except ValueError as erreur:
+        parser.error(str(erreur))
     if args.tri == "nom":
         lignes = sorted(lignes, key=lambda ligne: ligne[1])
     for rang, nom, moy in lignes:
